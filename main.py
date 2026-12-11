@@ -15,7 +15,25 @@ LINE = (
 )
 
 
+def _validate(line: str) -> None:
+    """Reject a popup line that would violate the bounty rules.
+
+    The bounty requires one plain-text line of at most 199 characters;
+    an empty line, a line over the limit, or a line with no visible
+    content would fail the checker, so fail loudly here instead.
+    """
+    if not isinstance(line, str):
+        raise SystemExit("invalid popup line: expected a string")
+    if not 1 <= len(line) <= 199:
+        raise SystemExit(
+            f"invalid popup line: length {len(line)} is outside 1-199 characters"
+        )
+    if not line.strip():
+        raise SystemExit("invalid popup line: line has no visible content")
+
+
 def main() -> None:
+    _validate(LINE)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
